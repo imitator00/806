@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DISC 행동유형 진단</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --D:#E63946;--I:#F4A261;--S:#2A9D8F;--C:#457B9D;
+  --bg:#0D0D0D;--surface:#161616;--surface2:#1F1F1F;
+  --border:#2A2A2A;--text:#F0F0F0;--text-dim:#888;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:60px;background:rgba(13,13,13,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Space Mono',monospace;font-size:1.2rem;font-weight:700;letter-spacing:.1em;background:linear-gradient(135deg,var(--D),var(--I),var(--S),var(--C));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.nav-tabs{display:flex;gap:.5rem;}
+.nav-tab{padding:.4rem 1rem;border-radius:4px;cursor:pointer;font-size:.9rem;font-weight:500;transition:all .2s;background:transparent;border:1px solid var(--border);color:var(--text-dim);font-family:'Noto Sans KR',sans-serif;}
+.nav-tab.active,.nav-tab:hover{background:var(--surface2);color:var(--text);border-color:#444;}
+
+/* PAGES */
+.page{display:none;padding-top:60px;min-height:100vh;}
+.page.active{display:block;}
+#page-home{display:none;background:radial-gradient(ellipse at 20% 50%,rgba(230,57,70,.12) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(69,123,157,.12) 0%,transparent 50%),var(--bg);}
+#page-home.active{display:flex;flex-direction:column;align-items:center;justify-content:center;}
+
+/* HOME */
+.hero{text-align:center;padding:4rem 2rem;max-width:680px;width:100%;}
+.hero-badge{display:inline-block;padding:.3rem 1rem;border:1px solid var(--border);border-radius:2rem;font-size:.75rem;color:var(--text-dim);font-family:'Space Mono',monospace;letter-spacing:.1em;margin-bottom:2rem;}
+.hero h1{font-size:clamp(2.5rem,6vw,4rem);font-weight:900;line-height:1.05;margin-bottom:1.5rem;letter-spacing:-.03em;}
+.hero h1 span{display:block;}
+.disc-letters{display:flex;justify-content:center;gap:.2em;}
+.letter-D{color:var(--D);}.letter-I{color:var(--I);}.letter-S{color:var(--S);}.letter-C{color:var(--C);}
+.hero p{color:var(--text-dim);font-size:1.1rem;line-height:1.7;margin-bottom:2rem;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;width:100%;max-width:500px;margin:0 auto 1rem;text-align:left;}
+.form-group{display:flex;flex-direction:column;gap:.4rem;}
+label{font-size:.82rem;color:var(--text-dim);letter-spacing:.04em;}
+input,select,textarea{width:100%;padding:.85rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:1rem;font-family:'Noto Sans KR',sans-serif;transition:border-color .2s;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#555;}
+input::placeholder,textarea::placeholder{color:var(--text-dim);}
+textarea{resize:vertical;min-height:90px;line-height:1.5;}
+.btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:1rem 2.5rem;background:var(--D);color:white;border:none;border-radius:8px;font-size:1.05rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Noto Sans KR',sans-serif;width:100%;max-width:500px;}
+.btn-primary:hover{background:#c1121f;transform:translateY(-1px);}
+.btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.85rem 2rem;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;font-size:1rem;cursor:pointer;transition:all .2s;font-family:'Noto Sans KR',sans-serif;}
+.btn-secondary:hover{border-color:#555;}
+
+/* QUIZ */
+#page-quiz{padding:76px 1rem 2rem;}
+.quiz-container{max-width:860px;margin:0 auto;}
+.quiz-header{margin-bottom:1.5rem;}
+.quiz-progress-bar{height:3px;background:var(--border);border-radius:2px;margin-bottom:.8rem;}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--D),var(--I));border-radius:2px;transition:width .4s ease;}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;}
+.quiz-counter{font-family:'Space Mono',monospace;font-size:.9rem;color:var(--text-dim);}
+.quiz-instruction{font-size:.9rem;color:var(--text-dim);background:var(--surface);padding:.5rem 1rem;border-radius:4px;border-left:3px solid var(--I);}
+.sel-legend{display:flex;justify-content:flex-end;gap:.75rem;margin-bottom:.6rem;}
+.legend-item{display:flex;align-items:center;gap:.3rem;font-size:.78rem;color:var(--text-dim);}
+.legend-dot{width:10px;height:10px;border-radius:3px;}
+.question-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.6rem;margin-bottom:.8rem;}
+.question-num{font-family:'Space Mono',monospace;font-size:.72rem;color:var(--text-dim);margin-bottom:.8rem;text-transform:uppercase;letter-spacing:.12em;}
+.options-list{display:grid;gap:.55rem;}
+.option-item{display:flex;align-items:center;padding:.85rem 1rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px;transition:border-color .15s;}
+.option-item:hover{border-color:#3a3a3a;}
+.option-item.has-high{border-color:rgba(230,57,70,.35);background:rgba(230,57,70,.05);}
+.option-item.has-low{border-color:rgba(69,123,157,.35);background:rgba(69,123,157,.05);}
+.opt-text{flex:1;font-size:1rem;font-weight:500;color:var(--text);padding:0 .8rem;}
+.sel-indicators{display:flex;gap:.75rem;align-items:center;flex-shrink:0;}
+.sel-btn{width:52px;height:36px;border-radius:8px;border:1.5px solid;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .15s;font-family:'Space Mono',monospace;user-select:none;}
+.sel-btn.high{border-color:rgba(230,57,70,.5);color:var(--D);background:transparent;}
+.sel-btn.high:hover{background:rgba(230,57,70,.12);}
+.sel-btn.high.active{background:var(--D);color:white;border-color:var(--D);}
+.sel-btn.low{border-color:rgba(69,123,157,.5);color:var(--C);background:transparent;}
+.sel-btn.low:hover{background:rgba(69,123,157,.12);}
+.sel-btn.low.active{background:var(--C);color:white;border-color:var(--C);}
+.quiz-nav{display:flex;gap:1rem;justify-content:center;margin-top:1.5rem;}
+.scroll-hint{text-align:center;padding:.8rem;font-size:.78rem;color:var(--text-dim);font-family:'Space Mono',monospace;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* RESULT */
+#page-result{padding:76px 1rem 3rem;}
+.result-container{max-width:900px;margin:0 auto;}
+.result-hero{text-align:center;padding:3rem 2rem;background:var(--surface);border:1px solid var(--border);border-radius:16px;margin-bottom:1.5rem;position:relative;overflow:hidden;}
+.result-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,var(--tc,#E63946) 0%,transparent 65%);opacity:.07;pointer-events:none;}
+.result-type-label{font-family:'Space Mono',monospace;font-size:.75rem;color:var(--text-dim);letter-spacing:.15em;margin-bottom:1rem;}
+.result-type-letter{font-size:7rem;font-weight:900;line-height:1;margin-bottom:.4rem;}
+.result-type-name{font-size:1.8rem;font-weight:700;margin-bottom:.6rem;}
+.result-type-desc{color:var(--text-dim);font-size:1rem;line-height:1.7;max-width:500px;margin:0 auto;}
+.section-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;}
+.section-title{font-size:.75rem;font-weight:700;letter-spacing:.15em;color:var(--text-dim);text-transform:uppercase;margin-bottom:1.2rem;font-family:'Space Mono',monospace;}
+
+/* 최종 점수 카드 */
+.summary-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;}
+.summary-cell{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.9rem .5rem;text-align:center;}
+.summary-cell-label{font-size:.7rem;color:var(--text-dim);margin-bottom:.35rem;font-family:'Space Mono',monospace;}
+.summary-cell-val{font-size:1.6rem;font-weight:900;}
+.summary-cell-sub{font-size:.7rem;color:var(--text-dim);margin-top:.25rem;}
+
+/* 막대 그래프 */
+.graphs-wrap{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid var(--border);}
+@media(max-width:600px){.graphs-wrap{grid-template-columns:1fr;}}
+.graph-panel{display:flex;flex-direction:column;}
+.graph-panel-title{text-align:center;font-size:.8rem;font-weight:700;letter-spacing:.06em;padding:.4rem 0 .9rem;font-family:'Space Mono',monospace;}
+.graph-panel-title.high{color:var(--D);}
+.graph-panel-title.low{color:var(--C);}
+.bar-graph-wrap{display:flex;flex-direction:column;}
+.bar-cols-header{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:4px;}
+.bar-col-label{text-align:center;font-family:'Space Mono',monospace;font-size:1rem;font-weight:700;padding:.3rem 0;border-radius:4px 4px 0 0;color:white;}
+.bar-col-label.D{background:var(--D);}.bar-col-label.I{background:var(--I);}.bar-col-label.S{background:var(--S);}.bar-col-label.C{background:var(--C);}
+.bar-cols-body{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;height:240px;background:var(--surface2);border:1px solid var(--border);position:relative;overflow:hidden;}
+.bar-cols-body::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(16.666% - 1px),rgba(255,255,255,.04) calc(16.666% - 1px),rgba(255,255,255,.04) 16.666%);}
+.bar-col-track{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;z-index:1;padding-bottom:2px;}
+.bar-col-fill{width:68%;border-radius:3px 3px 0 0;transition:height 1s cubic-bezier(.22,1,.36,1);min-height:3px;}
+.bar-cols-scores{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:4px;}
+.bar-col-score{text-align:center;font-family:'Space Mono',monospace;font-size:.9rem;font-weight:700;padding:.4rem 0;background:var(--surface2);border:1px solid var(--border);border-radius:0 0 4px 4px;}
+
+/* 자가진단 테이블 */
+.lookup-wrap{overflow-x:auto;margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid var(--border);}
+.lookup-table{border-collapse:collapse;font-family:'Space Mono',monospace;font-size:.75rem;width:100%;min-width:420px;}
+.lookup-table th{padding:.45rem .3rem;text-align:center;font-weight:700;border:1px solid var(--border);}
+.lookup-table td{text-align:center;border:1px solid rgba(255,255,255,.04);height:19px;vertical-align:middle;color:var(--text-dim);font-size:.7rem;}
+.th-int{background:#111;color:#555;width:32px;}
+.th-D{background:var(--D);color:white;width:22%;}
+.th-I{background:#1e7fa0;color:white;width:22%;}
+.th-S{background:var(--S);color:white;width:22%;}
+.th-C{background:var(--C);color:white;width:22%;}
+.th-zone{background:#111;color:#555;width:32px;}
+.zone-border td,.zone-border th{border-top:2px solid #3a3a3a!important;}
+.zone-cell{background:#1c1c1c!important;color:var(--text)!important;font-size:.9rem!important;font-weight:900!important;border-right:2px solid #3a3a3a!important;}
+.hit-D{background:rgba(230,57,70,.22)!important;color:var(--D)!important;font-weight:900!important;font-size:.78rem!important;}
+.hit-I{background:rgba(244,162,97,.22)!important;color:var(--I)!important;font-weight:900!important;font-size:.78rem!important;}
+.hit-S{background:rgba(42,157,143,.22)!important;color:var(--S)!important;font-weight:900!important;font-size:.78rem!important;}
+.hit-C{background:rgba(69,123,157,.22)!important;color:var(--C)!important;font-weight:900!important;font-size:.78rem!important;}
+.td-int{background:#111;color:#555;}
+
+/* 결과 코드 공유 */
+.share-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;}
+.share-box-title{font-size:.75rem;font-weight:700;letter-spacing:.15em;color:var(--text-dim);text-transform:uppercase;margin-bottom:.5rem;font-family:'Space Mono',monospace;}
+.share-desc{font-size:.88rem;color:var(--text-dim);margin-bottom:1rem;line-height:1.6;}
+.share-desc strong{color:var(--text);}
+.code-display{background:#0a0a0a;border:1px solid #333;border-radius:8px;padding:1rem;font-family:'Space Mono',monospace;font-size:.72rem;color:#aaa;word-break:break-all;line-height:1.6;max-height:80px;overflow:hidden;position:relative;margin-bottom:.8rem;}
+.code-display::after{content:'';position:absolute;bottom:0;left:0;right:0;height:30px;background:linear-gradient(transparent,#0a0a0a);}
+.share-actions{display:flex;gap:.8rem;flex-wrap:wrap;}
+.copy-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.65rem 1.4rem;background:#1a3a1a;color:#4ade80;border:1px solid #2d5a2d;border-radius:8px;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Noto Sans KR',sans-serif;}
+.copy-btn:hover{background:#1f4a1f;}
+.copy-btn.copied{background:#0f2a0f;color:#22c55e;}
+.kakao-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.65rem 1.4rem;background:#3a2f00;color:#fbbf24;border:1px solid #5a4700;border-radius:8px;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Noto Sans KR',sans-serif;}
+.kakao-btn:hover{background:#4a3b00;}
+
+/* ══ 상세 분석 섹션 ══ */
+.analysis-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;}
+.analysis-section-title{font-size:1rem;font-weight:700;margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem;}
+.analysis-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+@media(max-width:650px){.analysis-grid{grid-template-columns:1fr;}}
+
+/* 세 가지 자아 */
+.ego-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1.1rem;}
+.ego-row{display:grid;grid-template-columns:90px 1fr;gap:.8rem;padding:.7rem 0;border-bottom:1px solid var(--border);}
+.ego-row:last-child{border-bottom:none;}
+.ego-label{font-size:.78rem;font-weight:700;color:var(--text-dim);}
+.ego-sub{font-size:.68rem;color:var(--text-dim);margin-top:.15rem;}
+.ego-content{font-size:.85rem;line-height:1.6;color:var(--text-dim);}
+.ego-content strong{color:var(--text);}
+
+/* 중앙선 해석 */
+.midline-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1.1rem;}
+.midline-note{font-size:.78rem;color:var(--text-dim);margin-bottom:.8rem;line-height:1.5;padding:.6rem;background:rgba(255,255,255,.03);border-radius:6px;}
+.midline-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.midline-item{padding:.7rem;border-radius:8px;border:1px solid var(--border);}
+.midline-item.active-type{border-color:currentColor;}
+.midline-type{font-weight:700;font-size:.9rem;margin-bottom:.2rem;}
+.midline-level{font-size:.78rem;font-weight:700;margin-bottom:.2rem;}
+.midline-desc{font-size:.75rem;color:var(--text-dim);line-height:1.4;}
+
+/* 동기/의사소통 */
+.motive-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+@media(max-width:650px){.motive-grid{grid-template-columns:1fr;}}
+.motive-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1.1rem;}
+.motive-card-title{font-size:.78rem;font-weight:700;color:var(--text-dim);margin-bottom:.7rem;letter-spacing:.04em;}
+.motive-content{font-size:.85rem;line-height:1.7;color:var(--text-dim);}
+.comm-guide{background:rgba(255,255,255,.03);border-radius:6px;padding:.7rem;font-size:.82rem;color:var(--text-dim);line-height:1.6;margin-bottom:.6rem;}
+.comm-guide strong{color:var(--text);}
+.comm-warning{background:rgba(230,57,70,.07);border:1px solid rgba(230,57,70,.2);border-radius:6px;padding:.7rem;font-size:.82rem;color:var(--D);line-height:1.6;}
+.comm-warning-label{font-weight:700;margin-bottom:.25rem;font-size:.78rem;}
+
+/* 스트레스 분석 */
+.stress-card{background:var(--surface2);border:1px solid rgba(230,57,70,.2);border-radius:10px;padding:1.2rem;}
+.stress-intro{font-size:.88rem;color:var(--text-dim);line-height:1.6;margin-bottom:1rem;}
+.stress-intro strong{color:var(--text);}
+.stress-factor{background:rgba(230,57,70,.06);border:1px solid rgba(230,57,70,.18);border-radius:8px;padding:1rem;margin-bottom:.8rem;}
+.stress-factor-title{font-size:.88rem;font-weight:700;color:var(--D);margin-bottom:.4rem;}
+.stress-factor-desc{font-size:.82rem;color:var(--text-dim);line-height:1.6;}
+.stress-note{font-size:.78rem;color:var(--text-dim);line-height:1.5;padding:.6rem;background:rgba(255,255,255,.03);border-radius:6px;}
+
+/* 16패턴 원형 다이어그램 */
+.wheel-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;}
+.wheel-content{display:flex;align-items:flex-start;gap:2rem;flex-wrap:wrap;}
+.wheel-text{flex:1;min-width:200px;}
+.wheel-title{font-size:1.1rem;font-weight:700;margin-bottom:.5rem;}
+.wheel-sub{font-size:.88rem;color:var(--text-dim);line-height:1.6;margin-bottom:1rem;}
+.wheel-tip{background:rgba(255,255,255,.03);border-radius:8px;padding:.9rem;}
+.wheel-tip-title{font-size:.78rem;font-weight:700;color:var(--text-dim);margin-bottom:.4rem;}
+.wheel-tip-desc{font-size:.82rem;color:var(--text-dim);line-height:1.6;}
+.wheel-canvas-wrap{flex-shrink:0;}
+
+/* Traits */
+.traits-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+@media(max-width:600px){.traits-grid{grid-template-columns:1fr;}}
+.trait-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.3rem;}
+.trait-card-title{font-size:.72rem;font-weight:700;letter-spacing:.1em;color:var(--text-dim);margin-bottom:.8rem;font-family:'Space Mono',monospace;text-transform:uppercase;}
+.trait-list{list-style:none;}
+.trait-list li{font-size:.92rem;padding:.35rem 0;border-bottom:1px solid var(--border);color:var(--text-dim);}
+.trait-list li:last-child{border-bottom:none;}
+.trait-list li::before{content:'→ ';}
+.result-actions{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;}
+
+/* ADMIN */
+#page-admin{padding:76px 1rem 3rem;}
+.admin-container{max-width:1100px;margin:0 auto;}
+.admin-login{max-width:400px;margin:4rem auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:2.5rem;}
+.admin-login h2{font-size:1.4rem;font-weight:700;margin-bottom:.5rem;}
+.admin-login p{color:var(--text-dim);font-size:.88rem;margin-bottom:2rem;}
+.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;}
+.admin-header h2{font-size:1.5rem;font-weight:700;}
+.code-import-panel{background:var(--surface);border:1px solid #2d5a2d;border-radius:12px;padding:1.5rem;margin-bottom:2rem;}
+.code-import-panel h3{font-size:1rem;font-weight:700;margin-bottom:.4rem;color:#4ade80;}
+.code-import-panel p{font-size:.85rem;color:var(--text-dim);margin-bottom:1rem;line-height:1.5;}
+.code-import-row{display:flex;gap:.8rem;align-items:flex-start;}
+.code-import-row textarea{flex:1;min-height:72px;font-family:'Space Mono',monospace;font-size:.78rem;}
+.import-btn{padding:.85rem 1.4rem;background:#1a4a2e;color:#4ade80;border:1px solid #2d7a4f;border-radius:8px;font-size:.9rem;font-weight:700;cursor:pointer;white-space:nowrap;font-family:'Noto Sans KR',sans-serif;transition:all .2s;flex-shrink:0;}
+.import-btn:hover{background:#1f5c38;}
+.stats-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:2rem;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.2rem;}
+.stat-card-label{font-size:.75rem;color:var(--text-dim);margin-bottom:.5rem;font-family:'Space Mono',monospace;}
+.stat-card-value{font-size:2rem;font-weight:900;}
+.stat-card-sub{font-size:.75rem;color:var(--text-dim);margin-top:.2rem;}
+.team-selector{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+.team-chip{padding:.4rem 1rem;border-radius:2rem;cursor:pointer;font-size:.82rem;border:1px solid var(--border);background:var(--surface2);color:var(--text-dim);transition:all .15s;}
+.team-chip.active{background:var(--surface);color:var(--text);border-color:#555;}
+.admin-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:1.5rem;margin-bottom:2rem;}
+@media(max-width:780px){.admin-grid{grid-template-columns:1fr;}}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;}
+.members-table{width:100%;border-collapse:collapse;}
+.members-table th{font-size:.72rem;font-weight:700;color:var(--text-dim);padding:.55rem .6rem;text-align:left;border-bottom:1px solid var(--border);font-family:'Space Mono',monospace;white-space:nowrap;}
+.members-table td{padding:.65rem .6rem;font-size:.9rem;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle;}
+.members-table tr:last-child td{border-bottom:none;}
+.members-table tbody tr{cursor:pointer;transition:background .15s;}
+.members-table tbody tr:hover td{background:rgba(255,255,255,.04);}
+.name-cell{font-weight:600;color:var(--text);}
+.date-cell{font-size:.78rem;color:var(--text-dim);font-family:'Space Mono',monospace;}
+.type-pill{display:inline-block;padding:.2rem .7rem;border-radius:2rem;font-size:.8rem;font-weight:700;font-family:'Space Mono',monospace;}
+.type-pill.D{background:rgba(230,57,70,.15);color:var(--D);}
+.type-pill.I{background:rgba(244,162,97,.15);color:var(--I);}
+.type-pill.S{background:rgba(42,157,143,.15);color:var(--S);}
+.type-pill.C{background:rgba(69,123,157,.15);color:var(--C);}
+.team-dist-bars{display:grid;gap:.9rem;}
+.team-dist-item{display:grid;grid-template-columns:40px 1fr 55px;gap:.8rem;align-items:center;}
+.team-dist-label{font-family:'Space Mono',monospace;font-size:.85rem;font-weight:700;}
+.team-dist-track{height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+.team-dist-fill{height:100%;border-radius:4px;transition:width .8s ease;}
+.team-dist-pct{font-family:'Space Mono',monospace;font-size:.78rem;color:var(--text-dim);text-align:right;}
+.delete-btn{background:none;border:none;color:#555;cursor:pointer;font-size:.82rem;padding:.25rem .5rem;border-radius:3px;transition:color .15s;}
+.delete-btn:hover{color:var(--D);}
+
+/* ══ 참여자 상세 모달 ══ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:300;display:flex;align-items:flex-start;justify-content:center;padding:1rem;overflow-y:auto;backdrop-filter:blur(4px);}
+.modal-overlay.hidden{display:none;}
+.modal-box{background:var(--bg);border:1px solid var(--border);border-radius:16px;width:100%;max-width:860px;margin:auto;position:relative;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);}
+.modal-header h3{font-size:1.1rem;font-weight:700;}
+.modal-close{background:none;border:none;color:var(--text-dim);font-size:1.4rem;cursor:pointer;padding:.2rem .5rem;border-radius:4px;transition:color .15s;}
+.modal-close:hover{color:var(--text);}
+.modal-body{padding:1.5rem;overflow-y:auto;max-height:calc(100vh - 140px);}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.8rem 1.2rem;font-size:.9rem;z-index:400;transform:translateY(100px);opacity:0;transition:all .3s;pointer-events:none;max-width:320px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-color:var(--S);}
+.toast.error{border-color:var(--D);}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.fadeIn{animation:fadeIn .5s ease forwards;}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.slideUp{animation:slideUp .5s ease forwards;}
+
+/* ══ 홈 탭 ══ */
+.home-tabs{display:flex;gap:0;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:3px;width:100%;max-width:500px;margin:0 auto 1.8rem;}
+.home-tab{flex:1;padding:.65rem 1rem;border-radius:7px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;background:transparent;border:none;color:var(--text-dim);font-family:'Noto Sans KR',sans-serif;text-align:center;}
+.home-tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.4);}
+.home-tab-panel{display:none;width:100%;max-width:500px;}
+.home-tab-panel.active{display:block;}
+
+/* ══ 수동 입력 폼 ══ */
+.manual-form{text-align:left;}
+.manual-score-table{width:100%;border-collapse:collapse;margin:1rem 0;}
+.manual-score-table th{font-size:.75rem;font-weight:700;color:var(--text-dim);padding:.5rem .6rem;text-align:center;font-family:'Space Mono',monospace;border-bottom:1px solid var(--border);}
+.manual-score-table th.th-type{text-align:left;}
+.manual-score-table td{padding:.55rem .4rem;text-align:center;border-bottom:1px solid rgba(255,255,255,.04);}
+.manual-score-table tr:last-child td{border-bottom:none;}
+.type-badge{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:6px;font-family:'Space Mono',monospace;font-size:1rem;font-weight:700;color:white;}
+.type-badge.D{background:var(--D);}
+.type-badge.I{background:var(--I);}
+.type-badge.S{background:var(--S);}
+.type-badge.C{background:var(--C);}
+.score-input{width:64px;padding:.5rem .4rem;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:1rem;font-weight:700;text-align:center;font-family:'Space Mono',monospace;-moz-appearance:textfield;}
+.score-input::-webkit-inner-spin-button,.score-input::-webkit-outer-spin-button{-webkit-appearance:none;}
+.score-input:focus{outline:none;border-color:#555;}
+.score-input.error{border-color:var(--D)!important;background:rgba(230,57,70,.07);}
+.total-row{display:flex;justify-content:space-between;align-items:center;padding:.6rem .2rem;font-size:.82rem;color:var(--text-dim);}
+.total-badge{font-family:'Space Mono',monospace;font-weight:700;font-size:.9rem;padding:.2rem .6rem;border-radius:4px;}
+.total-badge.ok{color:#4ade80;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.25);}
+.total-badge.ng{color:var(--D);background:rgba(230,57,70,.1);border:1px solid rgba(230,57,70,.25);}
+.manual-hint{font-size:.78rem;color:var(--text-dim);line-height:1.6;margin-bottom:1rem;padding:.7rem;background:rgba(255,255,255,.03);border-radius:8px;border-left:3px solid var(--I);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">DISC</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('home')">홈</button>
+    <button class="nav-tab" onclick="showPage('quiz')">진단하기</button>
+    <button class="nav-tab" onclick="showPage('admin')">관리자</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div class="hero fadeIn">
+    <div class="hero-badge">DISC BEHAVIOR ASSESSMENT</div>
+    <h1><span>나의 행동유형을</span><span>알아보세요</span>
+      <div class="disc-letters"><span class="letter-D">D</span><span class="letter-I">I</span><span class="letter-S">S</span><span class="letter-C">C</span></div>
+    </h1>
+
+    <!-- 홈 탭 -->
+    <div class="home-tabs">
+      <button class="home-tab active" onclick="switchHomeTab('online')">💻 온라인 진단</button>
+      <button class="home-tab" onclick="switchHomeTab('manual')">📝 수동 점수 입력</button>
+    </div>
+
+    <!-- 온라인 진단 패널 -->
+    <div class="home-tab-panel active" id="tab-online">
+      <p style="color:var(--text-dim);font-size:1rem;line-height:1.7;margin-bottom:1.5rem;">28가지 상황에서 나의 행동 방식을 선택하고,<br><strong style="color:var(--text)">나만의 DISC 프로파일</strong>을 확인해 보세요.</p>
+      <div class="form-row">
+        <div class="form-group"><label>이름</label><input type="text" id="input-name" placeholder="홍길동"></div>
+        <div class="form-group"><label>팀/부서</label><input type="text" id="input-team" placeholder="개발팀" list="team-list"><datalist id="team-list"></datalist></div>
+      </div>
+      <button class="btn-primary" onclick="startQuiz()">진단 시작하기 →</button>
+    </div>
+
+    <!-- 수동 점수 입력 패널 -->
+    <div class="home-tab-panel" id="tab-manual">
+      <div class="manual-hint">
+        📋 종이 진단지로 직접 체크한 결과를 입력하세요.<br>
+        <strong style="color:var(--text)">최고치</strong>와 <strong style="color:var(--text)">최소치</strong> 각각 28문항의 D·I·S·C 선택 횟수를 입력하면 동일한 분석 결과가 나옵니다.
+      </div>
+      <div class="manual-form">
+        <div class="form-row" style="margin-bottom:.8rem">
+          <div class="form-group"><label>이름</label><input type="text" id="manual-name" placeholder="홍길동"></div>
+          <div class="form-group"><label>팀/부서</label><input type="text" id="manual-team" placeholder="개발팀" list="team-list"></div>
+        </div>
+        <table class="manual-score-table">
+          <thead>
+            <tr>
+              <th class="th-type">유형</th>
+              <th>최고치<br><span style="font-weight:400;opacity:.6;font-size:.7rem">가장 나다운</span></th>
+              <th>최소치<br><span style="font-weight:400;opacity:.6;font-size:.7rem">가장 아닌</span></th>
+              <th>최종점수<br><span style="font-weight:400;opacity:.6;font-size:.7rem">자동계산</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="type-badge D">D</span></td>
+              <td><input type="number" class="score-input" id="mh-D" min="0" max="28" placeholder="0" oninput="onManualInput()"></td>
+              <td><input type="number" class="score-input" id="ml-D" min="0" max="28" placeholder="0" oninput="onManualInput()"></td>
+              <td><span id="ms-D" style="font-family:'Space Mono',monospace;font-weight:700;color:var(--D)">—</span></td>
+            </tr>
+            <tr>
+              <td><span class="type-badge I">I</span></td>
+              <td><input type="number" class="score-input" id="mh-I" min="0" max="28" placeholder="0" oninput="onManualInput()"></td>
+              <td><input type="number" class="score-input" id="ml-I" min="0" max="28" placeholder="0" oninput="onManualInput()"></td>
+              <td><span id="ms-I" style="font-family:'Space Mono',monospace;font-weight:700;color:var(--I)">—</span></td>
+            </tr>
+            <tr>
+              <td><span class="type-badge S">S</span></td>
+              <td><input type="number" class="score-input" id="mh-S" min="0" max="28" placeholder="0" oninput="onManualInput()"></td>
+              <td><input type="number" class="score-input" id="ml-S" min="0" max="28" placeholder="0" oninput="onManualInput()"></td>
+              <td><span id="ms-S" style="font-family:'Space Mono',monospace;font-weight:700;color:var(--S)">—</span></td>
+            </tr>
+            <tr>
+              <td><span class="type-badge C">C</span></td>
+              <td><input type="number" class="score-input" id="mh-C" min="0" max="28" placeholder="0" oninput="onManualInput()"></td>
+              <td><input type="number" class="score-input" id="ml-C" min="0" max="28" placeholder="0" oninput="onManualInput()"></td>
+              <td><span id="ms-C" style="font-family:'Space Mono',monospace;font-weight:700;color:var(--C)">—</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="total-row">
+          <span>최고치 합계 (28이어야 함)</span>
+          <span class="total-badge ng" id="total-high-badge">0 / 28</span>
+        </div>
+        <div class="total-row" style="border-top:1px solid var(--border);padding-top:.6rem">
+          <span>최소치 합계 (28이어야 함)</span>
+          <span class="total-badge ng" id="total-low-badge">0 / 28</span>
+        </div>
+        <button class="btn-primary" id="manual-submit-btn" onclick="startManual()" style="margin-top:1.2rem;opacity:.4;pointer-events:none;">결과 보기 →</button>
+        <p id="manual-error" style="font-size:.8rem;color:var(--D);margin-top:.5rem;min-height:1.2em;text-align:center;"></p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="page-quiz" class="page">
+  <div class="quiz-container">
+    <div class="quiz-header">
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="progress-fill"></div></div>
+      <div class="quiz-meta">
+        <span class="quiz-counter" id="q-counter">문항 1 / 28</span>
+        <span class="quiz-instruction">각 문항에서 <span style="color:var(--D);font-weight:700">최고</span>와 <span style="color:var(--C);font-weight:700">최소</span>를 하나씩 고르세요</span>
+      </div>
+    </div>
+    <div class="sel-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--D)"></div> 최고치 (가장 나다운)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--C)"></div> 최소치 (가장 아닌)</div>
+    </div>
+    <div id="questions-area"></div>
+    <div class="quiz-nav">
+      <button class="btn-secondary" onclick="prevPage()" id="btn-prev">← 이전</button>
+      <button class="btn-primary" onclick="nextPage()" id="btn-next" style="width:auto;padding:.9rem 2.5rem">다음 →</button>
+    </div>
+    <div class="scroll-hint" id="scroll-hint">↓ 스크롤하여 모든 문항 확인</div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="page-result" class="page">
+  <div class="result-container" id="result-container-main">
+    <!-- JS로 렌더링 -->
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="page-admin" class="page">
+  <div class="admin-container">
+    <div id="admin-login-view">
+      <div class="admin-login fadeIn">
+        <h2>관리자 로그인</h2>
+        <p>팀 통계 및 결과 관리 페이지입니다</p>
+        <div class="form-group" style="margin-bottom:1rem">
+          <label>관리자 비밀번호</label>
+          <input type="password" id="admin-pw" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter')adminLogin()">
+        </div>
+        <button class="btn-primary" onclick="adminLogin()">로그인</button>
+        <p style="font-size:.75rem;color:var(--text-dim);margin-top:1rem;text-align:center">기본 비밀번호: <span style="font-family:monospace">admin1234</span></p>
+      </div>
+    </div>
+    <div id="admin-dashboard" style="display:none">
+      <div class="admin-header">
+        <h2>📊 팀 대시보드</h2>
+        <button class="btn-secondary" onclick="adminLogout()">로그아웃</button>
+      </div>
+      <div class="code-import-panel">
+        <h3>📥 결과 코드 등록</h3>
+        <p>진단자에게 받은 결과 코드를 붙여넣고 등록 버튼을 누르세요. 여러 명은 줄바꿈으로 구분합니다.</p>
+        <div class="code-import-row">
+          <textarea id="import-textarea" placeholder="결과 코드를 여기에 붙여넣으세요&#10;여러 명은 줄바꿈으로 구분됩니다"></textarea>
+          <button class="import-btn" onclick="importCodes()">등록</button>
+        </div>
+        <div id="import-result" style="margin-top:.6rem;font-size:.82rem;color:var(--text-dim);min-height:1.2em;"></div>
+      </div>
+      <div class="stats-overview" id="stats-overview"></div>
+      <div style="font-size:.75rem;font-weight:700;letter-spacing:.15em;color:var(--text-dim);text-transform:uppercase;margin-bottom:.8rem;font-family:'Space Mono',monospace;">팀 필터</div>
+      <div class="team-selector" id="team-selector"></div>
+      <div class="admin-grid">
+        <div class="panel">
+          <div class="section-title">유형 분포</div>
+          <div class="team-dist-bars" id="dist-bars"></div>
+        </div>
+        <div class="panel">
+          <div class="section-title">참여자 목록 <span style="font-size:.75rem;color:var(--text-dim);font-weight:400">(행 클릭 → 상세 결과)</span></div>
+          <div style="overflow-x:auto;max-height:480px;overflow-y:auto;">
+            <table class="members-table">
+              <thead>
+                <tr>
+                  <th>이름</th><th>팀/부서</th><th>유형</th>
+                  <th style="color:var(--D)">D</th><th style="color:var(--I)">i</th>
+                  <th style="color:var(--S)">S</th><th style="color:var(--C)">C</th>
+                  <th>날짜</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="members-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem">
+          <div class="section-title" style="margin:0">데이터 관리</div>
+          <div style="display:flex;gap:.5rem">
+            <button class="btn-secondary" onclick="exportCSV()">CSV 내보내기</button>
+            <button class="btn-secondary" onclick="clearAllData()" style="color:var(--D);border-color:rgba(230,57,70,.3)">전체 초기화</button>
+          </div>
+        </div>
+        <p style="font-size:.85rem;color:var(--text-dim)">로컬스토리지에 저장된 진단 데이터를 관리합니다.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 참여자 상세 모달 -->
+<div class="modal-overlay hidden" id="detail-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modal-title">진단 결과 상세</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// 28문항
+// ══════════════════════════════════════════════════════
+const QUESTIONS=[
+  {items:[{text:"열정적인",type:"I"},{text:"과감한",type:"D"},{text:"치밀한",type:"C"},{text:"만족해 하는",type:"S"}]},
+  {items:[{text:"조심성 있는",type:"C"},{text:"결단력있는",type:"D"},{text:"확신을 주는",type:"I"},{text:"온화한",type:"S"}]},
+  {items:[{text:"다정한",type:"S"},{text:"정확한",type:"C"},{text:"솔직하게 말하는",type:"D"},{text:"조용한",type:"S"}]},
+  {items:[{text:"말하기 좋아하는",type:"I"},{text:"자제력 있는",type:"C"},{text:"관습을 따르는",type:"S"},{text:"쉽게 결론 내리는",type:"D"}]},
+  {items:[{text:"도전하는",type:"D"},{text:"통찰력 있는",type:"C"},{text:"사교적인",type:"I"},{text:"온순한",type:"S"}]},
+  {items:[{text:"부드러운",type:"S"},{text:"설득력 있는",type:"I"},{text:"겸손한",type:"S"},{text:"독창적인",type:"D"}]},
+  {items:[{text:"표현력 있는",type:"I"},{text:"신중한",type:"C"},{text:"주도적인",type:"D"},{text:"잘 받아들이는",type:"S"}]},
+  {items:[{text:"긍정적인",type:"I"},{text:"세심하게 살피는",type:"C"},{text:"온건한",type:"S"},{text:"참을성 있는",type:"S"}]},
+  {items:[{text:"사려 깊은",type:"S"},{text:"남 의견에 잘 동의하는",type:"S"},{text:"사람에게 호감을 주는",type:"I"},{text:"자기주장이 강한",type:"D"}]},
+  {items:[{text:"용감한",type:"D"},{text:"격려하는",type:"I"},{text:"순응하는",type:"S"},{text:"수줍어하는",type:"C"}]},
+  {items:[{text:"말이 적은",type:"C"},{text:"호의적인",type:"S"},{text:"의지가 강한",type:"D"},{text:"명랑한",type:"I"}]},
+  {items:[{text:"남을 격려하는",type:"I"},{text:"친절한",type:"S"},{text:"분별력 있는",type:"C"},{text:"독립심이 강한",type:"D"}]},
+  {items:[{text:"경쟁심 있는",type:"D"},{text:"이해심 있는",type:"S"},{text:"즐거운",type:"I"},{text:"자신을 드러내지 않는",type:"C"}]},
+  {items:[{text:"기준이 높은",type:"C"},{text:"유순한",type:"S"},{text:"완고한",type:"D"},{text:"쾌활한",type:"I"}]},
+  {items:[{text:"매력적인",type:"I"},{text:"생각이 깊은",type:"C"},{text:"의지가 굳은",type:"D"},{text:"일관되게 행동하는",type:"S"}]},
+  {items:[{text:"논리적인",type:"C"},{text:"대담한",type:"D"},{text:"충실한",type:"S"},{text:"인기 있는",type:"I"}]},
+  {items:[{text:"사교적인",type:"I"},{text:"참을성있는",type:"S"},{text:"자신감있는",type:"D"},{text:"점잖게 말하는",type:"C"}]},
+  {items:[{text:"쉽게 따라해 주는",type:"S"},{text:"의욕적인",type:"D"},{text:"철저한",type:"C"},{text:"활기찬",type:"I"}]},
+  {items:[{text:"적극적인",type:"D"},{text:"외향적인",type:"I"},{text:"친근한",type:"S"},{text:"갈등을 피하는",type:"S"}]},
+  {items:[{text:"자긍심 있는",type:"D"},{text:"공감하는",type:"S"},{text:"공평한",type:"C"},{text:"단호한",type:"D"}]},
+  {items:[{text:"절제력 있는",type:"C"},{text:"관대한",type:"S"},{text:"생동감 있는",type:"I"},{text:"주관이 뚜렷한",type:"D"}]},
+  {items:[{text:"즉흥적인",type:"I"},{text:"내향적인",type:"C"},{text:"강인한",type:"D"},{text:"느긋한",type:"S"}]},
+  {items:[{text:"남과 잘 어울리는",type:"I"},{text:"점잖은",type:"C"},{text:"활기 있는",type:"D"},{text:"너그러운",type:"S"}]},
+  {items:[{text:"매력이 넘치는",type:"I"},{text:"일 처리방식에 만족하는",type:"S"},{text:"타인에게 요구 많은",type:"D"},{text:"기준을 중시하는",type:"C"}]},
+  {items:[{text:"자기주장을 하는",type:"D"},{text:"체계적인",type:"C"},{text:"협력적인",type:"S"},{text:"경쾌한",type:"I"}]},
+  {items:[{text:"유쾌한",type:"I"},{text:"정교한",type:"C"},{text:"적극적인",type:"D"},{text:"침착한",type:"S"}]},
+  {items:[{text:"변화를 추구하는",type:"D"},{text:"정다운",type:"S"},{text:"호소력 있는",type:"I"},{text:"꼼꼼한",type:"C"}]},
+  {items:[{text:"정중한",type:"C"},{text:"새로운 것을 시작하는",type:"D"},{text:"낙천적인",type:"I"},{text:"도움을 주려하는",type:"S"}]}
+];
+
+// ══════════════════════════════════════════════════════
+// TYPE 기본 정보
+// ══════════════════════════════════════════════════════
+const TYPE_INFO={
+  D:{name:"주도형 (Dominance)",color:"#E63946",
+     desc:"결과 중심적이고 직접적인 리더십을 가진 유형. 도전을 즐기고 장애물을 극복하는 데 강한 동기를 느낍니다.",
+     strengths:["강한 추진력","빠른 의사결정","목표 지향적","자신감 넘침","변화를 주도"],
+     weaknesses:["타인 감정 소홀","충동적 결정","과도한 경쟁심","인내심 부족"],
+     motive:"목표 달성, 권한 부여, 빠른 성과 확인, 독립적인 환경",
+     commGuide:"결론부터 핵심만 간결하게 말하고, 목표 달성에 어떻게 기여하는지 명확히 제시하세요. 통제하려 하지 말고 대안을 선택하게 하세요.",
+     commWarning:"지나치게 직설적이거나 성급할 수 있으며, 타인의 감정에 무심할 수 있습니다.",
+     stressType:"I",
+     stressDesc:"본연의 성향보다 훨씬 더 사교적이고 표현적으로 행동하며 인정받으려 할 수 있습니다.",
+     ego1:"직장에서 타인에게 보여주기 위해 의도적으로 적용한 '사회적 역할'입니다.",
+     ego2:"스트레스 상황에서 무의식적으로 발현되는 '본연의 기질'입니다.",
+     ego3:"현재 스스로가 인식하는 종합적 정체성입니다."},
+  I:{name:"사교형 (Influence)",color:"#F4A261",
+     desc:"열정적이고 사교적인 유형. 사람들에게 영감을 주고 팀의 활기를 불어넣는 타고난 소통가입니다.",
+     strengths:["탁월한 소통 능력","긍정적 에너지","팀 분위기 향상","창의적 아이디어","네트워킹"],
+     weaknesses:["집중력 부족","세부사항 소홀","일관성 미흡","과도한 낙관"],
+     motive:"사회적 인정, 자유로운 표현, 즐거운 환경, 창의적 기회",
+     commGuide:"따뜻하고 긍정적인 분위기에서 대화하세요. 아이디어를 함께 발전시키는 방식으로 접근하고 세부사항은 서면으로 정리해 주세요.",
+     commWarning:"산만하거나 과장된 표현으로 신뢰를 잃을 수 있으며, 마감을 놓칠 수 있습니다.",
+     stressType:"C",
+     stressDesc:"본연의 성향보다 훨씬 더 분석적이고 규칙을 따르며 완벽주의적 행동을 보일 수 있습니다.",
+     ego1:"직장에서 타인에게 보여주기 위해 의도적으로 적용한 '사회적 역할'입니다.",
+     ego2:"스트레스 상황에서 무의식적으로 발현되는 '본연의 기질'입니다.",
+     ego3:"현재 스스로가 인식하는 종합적 정체성입니다."},
+  S:{name:"안정형 (Steadiness)",color:"#2A9D8F",
+     desc:"안정적이고 협력적인 팀플레이어. 조화로운 환경을 선호하며 꾸준한 지원으로 팀을 든든하게 만듭니다.",
+     strengths:["팀 화합 기여","꾸준한 성실함","신뢰와 충성심","갈등 회피 능력","경청 능력"],
+     weaknesses:["변화에 저항","우유부단함","자기주장 부족","새 환경 적응 느림"],
+     motive:"안정된 환경, 진정한 인정, 팀워크, 명확한 역할",
+     commGuide:"부드럽고 진심 어린 방식으로 소통하세요. 변화가 필요할 때는 충분한 시간과 설명을 제공하고 개인적인 관계를 중시하세요.",
+     commWarning:"수동적이거나 변화를 지나치게 거부할 수 있으며, 자신의 의견을 솔직하게 말하지 않을 수 있습니다.",
+     stressType:"D",
+     stressDesc:"본연의 성향보다 훨씬 더 많이 참고 양보하며 주변의 안정을 유지하려 애쓰고 있습니다. (자신의 의견이나 불만을 억누르는 데서 오는 답답함)",
+     ego1:"직장에서 타인에게 보여주기 위해 의도적으로 적용한 '사회적 역할'입니다.",
+     ego2:"스트레스 상황에서 무의식적으로 발현되는 '본연의 기질'입니다.",
+     ego3:"현재 스스로가 인식하는 종합적 정체성입니다."},
+  C:{name:"신중형 (Conscientiousness)",color:"#457B9D",
+     desc:"분석적이고 체계적인 유형. 높은 기준을 추구하며 정확한 데이터와 논리적 근거를 중요시합니다.",
+     strengths:["높은 정확도","체계적 분석","품질 관리","비판적 사고","논리적 접근"],
+     weaknesses:["완벽주의로 인한 지연","비판에 민감","과도한 분석","융통성 부족"],
+     motive:"정확성, 논리적 설명, 품질 기준, 충분한 정보",
+     commGuide:"데이터와 근거를 제시하며 논리적으로 접근하세요. 충분한 시간을 주고 세부사항을 존중하며 비판보다는 개선 방향을 제안하세요.",
+     commWarning:"지나치게 분석적이거나 비판적일 수 있으며, 결정을 내리는 데 오랜 시간이 걸릴 수 있습니다.",
+     stressType:"I",
+     stressDesc:"본연의 성향보다 훨씬 더 감정적이고 즉흥적으로 행동하며 통제력을 잃은 것처럼 보일 수 있습니다.",
+     ego1:"직장에서 타인에게 보여주기 위해 의도적으로 적용한 '사회적 역할'입니다.",
+     ego2:"스트레스 상황에서 무의식적으로 발현되는 '본연의 기질'입니다.",
+     ego3:"현재 스스로가 인식하는 종합적 정체성입니다."}
+};
+
+// 중앙선 기준 레벨 판단
+function getMidlineLevel(score){
+  if(score>0) return {level:'High',levelColor:'#E63946'};
+  if(score<0) return {level:'Low',levelColor:'#457B9D'};
+  return {level:'Mid',levelColor:'#888'};
+}
+// 중앙선별 행동 설명
+const MIDLINE_DESC={
+  D:{High:"주도적, 결과지향적",Low:"논리적, 과묵함"},
+  I:{High:"표현적, 열정적",Low:"내성적, 분석적"},
+  S:{High:"안정적, 협력적",Low:"변화 수용적, 빠른 템포"},
+  C:{High:"직관적, 큰 그림 지향",Low:"직관적, 큰 그림 지향"}
+};
+
+// ══════════════════════════════════════════════════════
+// 자가진단 테이블 데이터
+// ══════════════════════════════════════════════════════
+const LOOKUP={
+  28:['+27','+28','+26','+24'],27:[null,null,null,'+18'],
+  26:['+9','+9','+14',null],25:['+6','+8','+12','+6'],
+  24:['+5','+7','+11','+5'],23:['+3',null,'+10','+4'],
+  22:['+2','+6',null,null],21:['+1',null,'+9','+3'],
+  20:['-1','+5','+8','+2'],19:['-2','+4','+7','+1'],
+  18:['-3',null,null,'0'],17:['-4','+3','+6',null],
+  16:['-5',null,null,'-1'],15:['-6','+2','+5','-2'],
+  14:['-7','+1','+4',null],13:[null,null,'+3',null],
+  12:['-8','0','+2','-3'],11:['-9','-1','+1','-4'],
+  10:['-10',null,null,null],9:['-11','-2','0','-5'],
+  8:['-12','-3','-1','-6'],7:['-13','-4','-2','-7'],
+  6:['-14','-5','-3',null],5:[null,null,'-4','-8'],
+  4:['-15','-6','-5','-9'],3:['-16','-8','-7','-11'],
+  2:[null,null,null,null],1:['-27','-26','-27','-26']
+};
+const ZONE_START_SET=new Set([25,21,17,13,9,5,1]);
+function getZone(n){return n>=25?7:n>=21?6:n>=17?5:n>=13?4:n>=9?3:n>=5?2:1;}
+
+// ══════════════════════════════════════════════════════
+// 16패턴 원형 다이어그램 데이터
+// 순서: D영역 4개, I영역 4개, S영역 4개, C영역 4개 (시계방향)
+// ══════════════════════════════════════════════════════
+const WHEEL_PATTERNS=[
+  // D영역 (빨강계)
+  {id:'D',  label:'D',  zone:'D', angle:202.5},
+  {id:'Di', label:'Di', zone:'D', angle:180},
+  {id:'Id', label:'Id', zone:'I', angle:157.5},
+  {id:'I',  label:'I',  zone:'I', angle:135},
+  // I영역 (주황계)
+  {id:'Is', label:'Is', zone:'I', angle:112.5},
+  {id:'Si', label:'Si', zone:'S', angle:90},
+  {id:'S',  label:'S',  zone:'S', angle:67.5},
+  {id:'Sc', label:'Sc', zone:'S', angle:45},
+  // S영역 (청록계)
+  {id:'Cs', label:'Cs', zone:'C', angle:22.5},
+  {id:'C',  label:'C',  zone:'C', angle:0},
+  {id:'Cd', label:'Cd', zone:'C', angle:337.5},
+  {id:'Dc', label:'Dc', zone:'D', angle:315},
+  // C영역 (파랑계)
+  {id:'Ci', label:'Ci', zone:'C', angle:292.5},
+  {id:'Ic', label:'Ic', zone:'I', angle:270},
+  {id:'Sd', label:'Sd', zone:'S', angle:247.5},
+  {id:'Ds', label:'Ds', zone:'D', angle:225},
+];
+
+// 점수 → 16패턴 결정
+function get16Pattern(scores,high,low){
+  // 상위 2개 유형 추출
+  const sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  const p1=sorted[0][0]; // 1위
+  const p2=sorted[1][0]; // 2위
+  // 1위가 압도적이면 단일
+  if(scores[p1]-scores[p2]>=5) return p1;
+  // 복합 패턴
+  const combo=[p1,p2].sort().join(''); // 알파벳순 정렬
+  // 매핑
+  const map={
+    'DI':'Di','ID':'Di','IS':'Is','SI':'Is',
+    'IS':'Si','SI':'Si','CS':'Sc','SC':'Sc',
+    'CD':'Cd','DC':'Dc','CI':'Ci','IC':'Ci',
+    'DS':'Ds','SD':'Ds','IS':'Id','CS':'Cs',
+    'IC':'Ic','SD':'Sd',
+  };
+  // 두 유형 합쳐서 판단
+  const key=p1+p2;
+  const patternMap={
+    'DI':'Di','ID':'Di','DI':'Di',
+    'IS':'Is','SI':'Is',
+    'SC':'Sc','CS':'Sc',
+    'CD':'Cd','DC':'Dc',
+    'CI':'Ci','IC':'Ci',
+    'DS':'Ds','SD':'Ds',
+    'IC':'Ic',
+    'SD':'Sd',
+    'DI':'Id','ID':'Id',
+  };
+  // 간단하게: p1+p2 또는 p2+p1 형태로 패턴 ID 찾기
+  const candidates=[p1+p2, p2+p1, p1.toLowerCase()+p2, p1+p2.toLowerCase()];
+  for(const c of candidates){
+    const found=WHEEL_PATTERNS.find(p=>p.id.toLowerCase()===c.toLowerCase());
+    if(found) return found.id;
+  }
+  return p1;
+}
+
+// ══════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════
+let answers={}, currentPage=0;
+const QperPage=7;
+let userName='', userTeam='';
+let pendingResult=null;
+
+// ══════════════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════════════
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const idx={home:0,quiz:1,admin:2};
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  if(idx[name]!==undefined) document.querySelectorAll('.nav-tab')[idx[name]].classList.add('active');
+  if(name==='admin') renderAdmin();
+  if(name==='home') updateTeamSuggestions();
+}
+
+// ══════════════════════════════════════════════════════
+// QUIZ
+// ══════════════════════════════════════════════════════
+function startQuiz(){
+  userName=document.getElementById('input-name').value.trim();
+  userTeam=document.getElementById('input-team').value.trim();
+  if(!userName){showToast('이름을 입력해주세요','error');return;}
+  if(!userTeam){showToast('팀/부서를 입력해주세요','error');return;}
+  answers={};currentPage=0;pendingResult=null;
+  showPage('quiz');renderQuestions();
+}
+
+function renderQuestions(){
+  const start=currentPage*QperPage;
+  const end=Math.min(start+QperPage,QUESTIONS.length);
+  document.getElementById('progress-fill').style.width=(start/QUESTIONS.length*100)+'%';
+  document.getElementById('q-counter').textContent=`문항 ${start+1}–${end} / ${QUESTIONS.length}`;
+  const area=document.getElementById('questions-area');
+  area.innerHTML='';
+  for(let i=start;i<end;i++){
+    const q=QUESTIONS[i],a=answers[i]||{};
+    const card=document.createElement('div');
+    card.className='question-card';
+    card.innerHTML=`<div class="question-num">문항 ${i+1} / ${QUESTIONS.length}</div>
+      <div class="options-list">${q.items.map((item,j)=>`
+        <div class="option-item${a.high===j?' has-high':''}${a.low===j?' has-low':''}" id="opt-${i}-${j}">
+          <span class="opt-text">${item.text}</span>
+          <div class="sel-indicators">
+            <div class="sel-btn high${a.high===j?' active':''}" onclick="pick(${i},${j},'high')">최고</div>
+            <div class="sel-btn low${a.low===j?' active':''}" onclick="pick(${i},${j},'low')">최소</div>
+          </div>
+        </div>`).join('')}</div>`;
+    area.appendChild(card);
+  }
+  document.getElementById('btn-prev').style.opacity=currentPage===0?'0.35':'1';
+  document.getElementById('btn-next').textContent=end>=QUESTIONS.length?'결과 보기 ✓':'다음 →';
+  document.getElementById('scroll-hint').style.display=(end-start)>4?'block':'none';
+  window.scrollTo({top:60,behavior:'smooth'});
+}
+
+function pick(qIdx,itemIdx,mode){
+  if(!answers[qIdx])answers[qIdx]={};
+  const a=answers[qIdx],other=mode==='high'?'low':'high';
+  if(a[other]===itemIdx){showToast('같은 항목을 최고·최소로 동시에 선택할 수 없습니다','error');return;}
+  a[mode]=a[mode]===itemIdx?undefined:itemIdx;
+  if(a[mode]===undefined)delete a[mode];
+  const start=currentPage*QperPage,end=Math.min(start+QperPage,QUESTIONS.length);
+  for(let i=start;i<end;i++){
+    const aa=answers[i]||{};
+    QUESTIONS[i].items.forEach((_,j)=>{
+      const el=document.getElementById(`opt-${i}-${j}`);
+      if(!el)return;
+      el.className='option-item'+(aa.high===j?' has-high':'')+(aa.low===j?' has-low':'');
+      el.querySelector('.sel-btn.high').classList.toggle('active',aa.high===j);
+      el.querySelector('.sel-btn.low').classList.toggle('active',aa.low===j);
+    });
+  }
+}
+
+function nextPage(){
+  const start=currentPage*QperPage,end=Math.min(start+QperPage,QUESTIONS.length);
+  const missing=[];
+  for(let i=start;i<end;i++){const a=answers[i]||{};if(a.high===undefined||a.low===undefined)missing.push(i+1);}
+  if(missing.length){showToast(`문항 ${missing.join(', ')}번의 최고·최소를 모두 선택해주세요`,'error');return;}
+  if(end>=QUESTIONS.length){calcResult();return;}
+  currentPage++;renderQuestions();
+}
+function prevPage(){if(currentPage===0)return;currentPage--;renderQuestions();}
+
+// ══════════════════════════════════════════════════════
+// CALCULATE
+// ══════════════════════════════════════════════════════
+function calcResult(){
+  const high={D:0,I:0,S:0,C:0},low={D:0,I:0,S:0,C:0};
+  QUESTIONS.forEach((q,i)=>{
+    const a=answers[i]||{};
+    if(a.high!==undefined){const t=q.items[a.high].type;if(t in high)high[t]++;}
+    if(a.low!==undefined){const t=q.items[a.low].type;if(t in low)low[t]++;}
+  });
+  const scores={D:high.D-low.D,I:high.I-low.I,S:high.S-low.S,C:high.C-low.C};
+  const primary=Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0];
+  pendingResult={
+    id:Date.now(),name:userName,team:userTeam,
+    type:primary,scores,high,low,
+    date:new Date().toLocaleDateString('ko-KR')
+  };
+  showResult(pendingResult, document.getElementById('result-container-main'), false);
+  showPage('result');
+}
+
+// ══════════════════════════════════════════════════════
+// RESULT RENDERER (결과 화면 + 모달 공용)
+// ══════════════════════════════════════════════════════
+function showResult(r, container, isModal){
+  const info=TYPE_INFO[r.type];
+  const pattern=get16Pattern(r.scores,r.high,r.low);
+
+  let html='';
+
+  // ── 히어로 ──
+  if(!isModal){
+    html+=`<div class="result-hero fadeIn" style="--tc:${info.color}">
+      <div class="result-type-label">PRIMARY TYPE</div>
+      <div class="result-type-letter" style="color:${info.color}">${r.type}</div>
+      <div class="result-type-name">${info.name}</div>
+      <div class="result-type-desc">${info.desc}</div>
+    </div>`;
+  }
+
+  // ── 점수 + 그래프 ──
+  const gId=isModal?'m':'r'; // ID prefix (modal vs result)
+  html+=`<div class="section-box slideUp">
+    <div class="section-title">최고 − 최소 = 최종 점수</div>
+    <div class="summary-row">
+      ${['D','I','S','C'].map(t=>{const v=r.scores[t],s=v>0?'+':'';return`<div class="summary-cell">
+        <div class="summary-cell-label" style="color:var(--${t})">${t} 최종</div>
+        <div class="summary-cell-val" style="color:var(--${t})">${s}${v}</div>
+        <div class="summary-cell-sub">${r.high[t]}고 − ${r.low[t]}저</div>
+      </div>`;}).join('')}
+    </div>
+    <div class="graphs-wrap">
+      ${['high','low'].map(gl=>`<div class="graph-panel">
+        <div class="graph-panel-title ${gl}">${gl==='high'?'그래프 I — 최고치':'그래프 II — 최소치'}</div>
+        <div class="bar-graph-wrap">
+          <div class="bar-cols-header">${['D','I','S','C'].map(t=>`<div class="bar-col-label ${t}">${t}</div>`).join('')}</div>
+          <div class="bar-cols-body">
+            ${['D','I','S','C'].map(t=>`<div class="bar-col-track"><div class="bar-col-fill" id="${gId}-bar-${gl[0]}-${t}" style="background:var(--${t});${gl==='low'?'opacity:.65':''}"></div></div>`).join('')}
+          </div>
+          <div class="bar-cols-scores">
+            ${['D','I','S','C'].map(t=>`<div class="bar-col-score" id="${gId}-num-${gl[0]}-${t}" style="color:var(--${t})">0</div>`).join('')}
+          </div>
+        </div>
+      </div>`).join('')}
+    </div>
+    <div class="lookup-wrap">
+      <div class="section-title" style="margin-bottom:.7rem">자가 진단 그래프</div>
+      <div id="${gId}-lookup"></div>
+    </div>
+  </div>`;
+
+  // ── 상세 분석 섹션 1: 세 가지 자아 + 중앙선 해석 ──
+  // 그래프 I 주 유형 (최고치 기준)
+  const highPrimary=Object.entries(r.high).sort((a,b)=>b[1]-a[1])[0][0];
+  // 그래프 II 주 유형 (최소치 기준)
+  const lowPrimary=Object.entries(r.low).sort((a,b)=>b[1]-a[1])[0][0];
+  const hInfo=TYPE_INFO[highPrimary];
+  const lInfo=TYPE_INFO[lowPrimary];
+
+  html+=`<div class="analysis-section slideUp">
+    <div class="analysis-section-title" style="color:${info.color}">📋 상세 분석 및 워크숍 가이드</div>
+    <div class="analysis-grid">
+      <!-- 세 가지 자아 -->
+      <div class="ego-card">
+        <div style="font-size:.82rem;font-weight:700;color:var(--text-dim);margin-bottom:.8rem;letter-spacing:.04em;">👤 1. 세 가지 자아 상태 분석</div>
+        <div class="ego-row">
+          <div><div class="ego-label">그래프 I</div><div class="ego-sub">(외부 자아)</div></div>
+          <div class="ego-content">${info.ego1} 당신은 <strong style="color:${hInfo.color}">${highPrimary}형 (${hInfo.name.split(' ')[0]})</strong>: ${hInfo.desc.split('.')[0]}의 모습을 주로 보여주고 있습니다.</div>
+        </div>
+        <div class="ego-row">
+          <div><div class="ego-label">그래프 II</div><div class="ego-sub">(내부 자아)</div></div>
+          <div class="ego-content">${info.ego2} 당신의 타고난 기질은 <strong style="color:${lInfo.color}">${lowPrimary}형 (${lInfo.name.split(' ')[0]})</strong>: ${lInfo.desc.split('.')[0]}에 가깝습니다.</div>
+        </div>
+        <div class="ego-row">
+          <div><div class="ego-label">그래프 III</div><div class="ego-sub">(통합 자아)</div></div>
+          <div class="ego-content">${info.ego3} 두 자아가 결합되어 최종적으로 <strong style="color:${info.color}">${r.type} 유형</strong>의 패턴을 보입니다.</div>
+        </div>
+      </div>
+      <!-- 중앙선 해석 -->
+      <div class="midline-card">
+        <div style="font-size:.82rem;font-weight:700;color:var(--text-dim);margin-bottom:.6rem;letter-spacing:.04em;">📈 2. 중앙선 수치 해석</div>
+        <div class="midline-note">* 중앙선 위에 있으면 강하게(High), 아래에 있으면(Low) 정반대 성향이 나타납니다.</div>
+        <div class="midline-grid">
+          ${['D','I','S','C'].map(t=>{
+            const ml=getMidlineLevel(r.scores[t]);
+            const isActive=t===r.type;
+            const descKey=r.scores[t]>=0?'High':'Low';
+            const descMap={
+              D:{High:"주도적, 결과지향적",Low:"논리적, 과묵함"},
+              I:{High:"표현적, 열정적",Low:"내성적, 분석적"},
+              S:{High:"안정적, 협력적",Low:"변화 수용적, 빠른 템포"},
+              C:{High:"신중, 완벽 추구",Low:"직관적, 큰 그림 지향"}
+            };
+            return`<div class="midline-item${isActive?' active-type':''}" style="${isActive?`background:rgba(255,255,255,.04);color:${info.color}`:''};border-color:${isActive?info.color:'var(--border)'}">
+              <div class="midline-type" style="color:var(--${t})">${t} (${TYPE_INFO[t].name.split(' ')[0]}) : <span style="color:${ml.levelColor}">${ml.level}</span></div>
+              <div class="midline-desc">${descMap[t][descKey]}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  // ── 상세 분석 섹션 2: 동기 + 의사소통 ──
+  html+=`<div class="analysis-section slideUp">
+    <div class="motive-grid">
+      <div class="motive-card">
+        <div class="motive-card-title">🎯 동기 유인 및 선호 환경</div>
+        <div class="motive-content">${info.motive}</div>
+      </div>
+      <div class="motive-card">
+        <div class="motive-card-title">💬 의사소통 전략 및 주의점</div>
+        <div class="comm-guide"><strong>[동료들을 위한 소통 가이드]</strong><br>${info.commGuide}</div>
+        <div class="comm-warning">
+          <div class="comm-warning-label">* 본인이 주의/보완해야 할 점:</div>
+          ${info.commWarning}
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  // ── 상세 분석 섹션 3: 스트레스 분석 ──
+  const stressInfo=TYPE_INFO[info.stressType];
+  // 외부 vs 내부 자아 차이가 클수록 스트레스 높음
+  const diff={D:Math.abs(r.high.D-r.low.D),I:Math.abs(r.high.I-r.low.I),S:Math.abs(r.high.S-r.low.S),C:Math.abs(r.high.C-r.low.C)};
+  const maxDiffType=Object.entries(diff).sort((a,b)=>b[1]-a[1])[0][0];
+  const stressTypeInfo=TYPE_INFO[maxDiffType];
+
+  html+=`<div class="analysis-section slideUp">
+    <div class="analysis-section-title" style="color:#E63946">⚠️ 3. 외부 자아 vs 내부 자아 (스트레스 분석)</div>
+    <div class="stress-card">
+      <div class="stress-intro">그래프 I과 그래프 II를 비교한 결과, 환경의 요구에 맞추기 위해 <strong>본연의 기질을 무리하게 바꾸어 에너지를 크게 소모하고 있는 영역</strong>이 발견되었습니다.</div>
+      <div class="stress-factor">
+        <div class="stress-factor-title">⚠ 가장 주의가 필요한 스트레스 요인: '${maxDiffType}' 성향</div>
+        <div class="stress-factor-desc">${stressTypeInfo.stressDesc}</div>
+      </div>
+      <div class="stress-note">* 외부 환경에 맞추는 유연성은 훌륭한 장점이지만, 위와 같은 역할 연기가 장기화될 경우 심한 피로감이나 번아웃(Burnout)을 유발할 수 있습니다.</div>
+    </div>
+  </div>`;
+
+  // ── 16패턴 원형 다이어그램 ──
+  const wheelId=isModal?'wheel-modal':'wheel-main';
+  html+=`<div class="wheel-section slideUp">
+    <div class="wheel-content">
+      <div class="wheel-text">
+        <div class="wheel-title">${esc(r.name)} 님의 <span style="color:${info.color}">${r.type}</span> 유형 대조</div>
+        <div class="wheel-sub">우측 원형 다이어그램은 16가지 행동 패턴 모델입니다. <strong>${esc(r.name)}</strong> 님이 도출된 <span style="color:${info.color};font-weight:700">${pattern}</span> 영역이 밝게 하이라이트 되었습니다.</div>
+        <div class="wheel-tip">
+          <div class="wheel-tip-title">💡 팀 워크숍 토의 주제</div>
+          <div class="wheel-tip-desc">팀원들과 각자의 하이라이트 된 영역을 비교해 보세요. 서로 멀리 떨어져 있는 위치일수록 의사소통 방식의 차이가 클 수 있습니다.</div>
+        </div>
+      </div>
+      <div class="wheel-canvas-wrap">
+        <canvas id="${wheelId}" width="220" height="220"></canvas>
+      </div>
+    </div>
+  </div>`;
+
+  // ── 강점/개선 ──
+  html+=`<div class="traits-grid slideUp">
+    <div class="trait-card">
+      <div class="trait-card-title" style="color:${info.color}">강점</div>
+      <ul class="trait-list">${info.strengths.map(s=>`<li>${s}</li>`).join('')}</ul>
+    </div>
+    <div class="trait-card">
+      <div class="trait-card-title" style="color:${info.color}">개선 포인트</div>
+      <ul class="trait-list">${info.weaknesses.map(w=>`<li>${w}</li>`).join('')}</ul>
+    </div>
+  </div>`;
+
+  // ── 결과 코드 공유 (결과 화면에만) ──
+  if(!isModal){
+    const code=encodeResult(r);
+    html+=`<div class="share-box slideUp">
+      <div class="share-box-title">📋 결과 코드 — 관리자에게 전달</div>
+      <p class="share-desc">아래 코드를 <strong>복사</strong>해서 카카오톡·문자 등으로 관리자에게 보내주세요.<br>관리자가 붙여넣기하면 통계에 자동으로 반영됩니다.</p>
+      <div class="code-display" id="result-code-display">${code}</div>
+      <div class="share-actions">
+        <button class="copy-btn" id="copy-btn" onclick="copyResultCode()">📋 코드 복사</button>
+        <button class="kakao-btn" onclick="shareViaText()">💬 문자/카톡으로 공유</button>
+      </div>
+    </div>
+    <div class="result-actions">
+      <button class="btn-secondary" onclick="retake()">다시 진단하기</button>
+    </div>`;
+  }
+
+  container.innerHTML=html;
+
+  // 막대 그래프 애니메이션
+  const maxH=Math.max(...Object.values(r.high),1);
+  const maxL=Math.max(...Object.values(r.low),1);
+  setTimeout(()=>{
+    ['D','I','S','C'].forEach(t=>{
+      const bh=document.getElementById(`${gId}-bar-h-${t}`);
+      const bl=document.getElementById(`${gId}-bar-l-${t}`);
+      const nh=document.getElementById(`${gId}-num-h-${t}`);
+      const nl=document.getElementById(`${gId}-num-l-${t}`);
+      if(bh){bh.style.height=((r.high[t]/maxH)*86+4).toFixed(1)+'%';}
+      if(bl){bl.style.height=((r.low[t]/maxL)*86+4).toFixed(1)+'%';}
+      if(nh)nh.textContent=r.high[t];
+      if(nl)nl.textContent=r.low[t];
+    });
+  },80);
+
+  // 자가진단 테이블
+  buildLookupTable(r.scores, document.getElementById(`${gId}-lookup`));
+
+  // 원형 다이어그램
+  setTimeout(()=>drawWheel(wheelId, pattern, r.type),150);
+}
+
+// ══════════════════════════════════════════════════════
+// 자가진단 테이블 빌더
+// ══════════════════════════════════════════════════════
+function buildLookupTable(scores, el){
+  if(!el)return;
+  const cols=['D','I','S','C'];
+  const hitRow={D:null,I:null,S:null,C:null};
+
+  // ★ 점수→행 매칭: Number() 변환으로 '0', '+0' 등 모두 정확히 비교
+  // 이미 매칭된 유형은 건너뜀 (hitRow[t]!==null)
+  for(let n=28;n>=1;n--){
+    const row=LOOKUP[n]||[null,null,null,null];
+    cols.forEach((t,ci)=>{
+      if(hitRow[t]!==null) return;       // 이미 찾음
+      if(row[ci]===null) return;          // 해당 행에 값 없음
+      if(Number(row[ci])===scores[t]) hitRow[t]=n;
+    });
+  }
+
+  // ★ 매칭 못 찾은 경우(테이블에 없는 극단값) — 가장 가까운 행으로 fallback
+  cols.forEach((t,ci)=>{
+    if(hitRow[t]!==null) return;
+    let bestN=null, bestDiff=Infinity;
+    for(let n=28;n>=1;n--){
+      const row=LOOKUP[n]||[null,null,null,null];
+      if(row[ci]===null) continue;
+      const diff=Math.abs(Number(row[ci])-scores[t]);
+      if(diff<bestDiff){bestDiff=diff;bestN=n;}
+    }
+    if(bestN!==null) hitRow[t]=bestN;
+  });
+
+  // ★ 점수 표시용 부호 함수 (0은 그대로 '0', 양수는 '+N', 음수는 '-N')
+  function fmtScore(v){ return v>0?`+${v}`:String(v); }
+
+  let html=`<table class="lookup-table"><thead><tr>
+    <th class="th-int">강도</th><th class="th-D">D</th><th class="th-I">i</th><th class="th-S">S</th><th class="th-C">C</th>
+    <th class="th-zone">구분</th></tr></thead><tbody>`;
+  for(let n=28;n>=1;n--){
+    const isTop=ZONE_START_SET.has(n);
+    const row=LOOKUP[n]||[null,null,null,null];
+    html+=`<tr${isTop?' class="zone-border"':''}>`;
+    html+=`<td class="td-int">${n}</td>`;
+    cols.forEach((t,ci)=>{
+      const isHit=hitRow[t]===n, val=row[ci];
+      if(isHit){
+        html+=`<td class="hit-${t}">${fmtScore(scores[t])}</td>`;
+      } else {
+        html+=`<td>${val!==null?val:''}</td>`;
+      }
+    });
+    if(isTop)html+=`<td class="zone-cell" rowspan="4">${getZone(n)}</td>`;
+    html+=`</tr>`;
+  }
+  html+=`</tbody></table>`;
+  el.innerHTML=html;
+}
+
+// ══════════════════════════════════════════════════════
+// 16패턴 원형 다이어그램 (Canvas)
+// ══════════════════════════════════════════════════════
+function drawWheel(canvasId, highlightPattern, primaryType){
+  const canvas=document.getElementById(canvasId);
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  const cx=W/2,cy=H/2;
+  ctx.clearRect(0,0,W,H);
+
+  const outerR=96,innerR=32;
+  const total=16;
+  const sliceAngle=(2*Math.PI)/total;
+
+  // 영역별 색상
+  const zoneColors={D:'rgba(230,57,70,',I:'rgba(244,162,97,',S:'rgba(42,157,143,',C:'rgba(69,123,157,'};
+
+  // 배치 순서 (시계방향, 상단=Di부터)
+  const order=['Di','I','Is','Si','S','Sc','Cs','C','Cd','Dc','D','Ds','Id','Ic','Sd','Ci'];
+  // 각 슬라이스를 위쪽(-90도)부터 시계방향으로
+  const startOffset=-Math.PI/2;
+
+  order.forEach((pid,idx)=>{
+    const pattern=WHEEL_PATTERNS.find(p=>p.id===pid)||{zone:'D',label:pid};
+    const startAngle=startOffset+idx*sliceAngle;
+    const endAngle=startAngle+sliceAngle;
+    const isHighlight=pid.toLowerCase()===highlightPattern.toLowerCase();
+
+    // 반지름 (하이라이트는 약간 더 크게)
+    const r=isHighlight?outerR:outerR-2;
+    const col=zoneColors[pattern.zone]||'rgba(150,150,150,';
+    const alpha=isHighlight?'0.85)':'0.18)';
+
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,startAngle,endAngle);
+    ctx.closePath();
+    ctx.fillStyle=col+alpha;
+    ctx.fill();
+    ctx.strokeStyle=isHighlight?'rgba(255,255,255,.3)':'rgba(255,255,255,.06)';
+    ctx.lineWidth=isHighlight?1.5:0.5;
+    ctx.stroke();
+
+    // 레이블
+    const midAngle=(startAngle+endAngle)/2;
+    const labelR=isHighlight?(outerR*0.68):(outerR*0.72);
+    const lx=cx+Math.cos(midAngle)*labelR;
+    const ly=cy+Math.sin(midAngle)*labelR;
+    ctx.font=isHighlight?'bold 10px Space Mono, monospace':'9px Space Mono, monospace';
+    ctx.fillStyle=isHighlight?'white':'rgba(255,255,255,.5)';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(pid,lx,ly);
+  });
+
+  // 중앙 원
+  ctx.beginPath();
+  ctx.arc(cx,cy,innerR,0,Math.PI*2);
+  ctx.fillStyle='#1F1F1F';
+  ctx.fill();
+  ctx.strokeStyle='#333';
+  ctx.lineWidth=1;
+  ctx.stroke();
+
+  // 중앙 텍스트
+  const pColor={D:'#E63946',I:'#F4A261',S:'#2A9D8F',C:'#457B9D'}[primaryType]||'#888';
+  ctx.font='bold 18px Space Mono, monospace';
+  ctx.fillStyle=pColor;
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillText(primaryType,cx,cy);
+}
+
+// ══════════════════════════════════════════════════════
+// 결과 코드 인코딩/디코딩
+// ══════════════════════════════════════════════════════
+function encodeResult(r){
+  const payload={
+    v:1,n:r.name,t:r.team,tp:r.type,
+    s:[r.scores.D,r.scores.I,r.scores.S,r.scores.C],
+    h:[r.high.D,r.high.I,r.high.S,r.high.C],
+    l:[r.low.D,r.low.I,r.low.S,r.low.C],
+    d:r.date,id:r.id
+  };
+  payload.ck=payload.s.reduce((a,b)=>a+b,0)+payload.h.reduce((a,b)=>a+b,0);
+  try{return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));}
+  catch(e){return '';}
+}
+
+function decodeResult(code){
+  try{
+    const raw=decodeURIComponent(escape(atob(code.trim())));
+    const p=JSON.parse(raw);
+    if(!p||p.v!==1)return null;
+    if(!p.n||!p.t||!['D','I','S','C'].includes(p.tp))return null;
+    if(!Array.isArray(p.s)||p.s.length!==4)return null;
+    if(!Array.isArray(p.h)||p.h.length!==4)return null;
+    if(!Array.isArray(p.l)||p.l.length!==4)return null;
+    const ck=p.s.reduce((a,b)=>a+b,0)+p.h.reduce((a,b)=>a+b,0);
+    if(ck!==p.ck)return null;
+    return{
+      id:p.id||Date.now(),name:p.n,team:p.t,type:p.tp,
+      scores:{D:p.s[0],I:p.s[1],S:p.s[2],C:p.s[3]},
+      high:{D:p.h[0],I:p.h[1],S:p.h[2],C:p.h[3]},
+      low:{D:p.l[0],I:p.l[1],S:p.l[2],C:p.l[3]},
+      date:p.d||new Date().toLocaleDateString('ko-KR')
+    };
+  }catch(e){return null;}
+}
+
+function copyResultCode(){
+  const code=document.getElementById('result-code-display')?.textContent;
+  if(!code)return;
+  navigator.clipboard.writeText(code).then(()=>{
+    const btn=document.getElementById('copy-btn');
+    if(btn){btn.textContent='✅ 복사 완료!';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='📋 코드 복사';btn.classList.remove('copied');},3000);}
+    showToast('결과 코드가 복사되었습니다!','success');
+  }).catch(()=>{
+    const ta=document.createElement('textarea');
+    ta.value=code;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');
+    document.body.removeChild(ta);showToast('결과 코드가 복사되었습니다!','success');
+  });
+}
+
+function shareViaText(){
+  if(!pendingResult)return;
+  const code=document.getElementById('result-code-display')?.textContent||'';
+  const r=pendingResult;
+  const msg=`[DISC 진단 결과]\n이름: ${r.name} (${r.team})\n유형: ${r.type} — ${TYPE_INFO[r.type].name}\nD:${r.scores.D>0?'+':''}${r.scores.D} / I:${r.scores.I>0?'+':''}${r.scores.I} / S:${r.scores.S>0?'+':''}${r.scores.S} / C:${r.scores.C>0?'+':''}${r.scores.C}\n\n결과코드:\n${code}`;
+  if(navigator.share){navigator.share({text:msg}).catch(()=>{});}
+  else{navigator.clipboard.writeText(msg).then(()=>{showToast('공유 메시지가 복사되었습니다!','success');}).catch(()=>{showToast('코드를 복사해서 카톡으로 전달해주세요','info');});}
+}
+
+function retake(){answers={};currentPage=0;pendingResult=null;showPage('home');}
+
+// ══════════════════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════════════════
+function getResults(){
+  try{
+    const raw=localStorage.getItem('disc_results');
+    if(!raw)return[];
+    const data=JSON.parse(raw);
+    if(!Array.isArray(data))return[];
+    return data.filter(r=>r&&typeof r==='object'&&r.name&&r.team&&['D','I','S','C'].includes(r.type)&&r.scores&&typeof r.scores==='object');
+  }catch(e){return[];}
+}
+
+// ══════════════════════════════════════════════════════
+// ADMIN
+// ══════════════════════════════════════════════════════
+const ADMIN_PW='admin1234';
+let adminLoggedIn=false,selectedTeam='all';
+
+function adminLogin(){
+  if(document.getElementById('admin-pw').value===ADMIN_PW){
+    adminLoggedIn=true;
+    document.getElementById('admin-login-view').style.display='none';
+    document.getElementById('admin-dashboard').style.display='block';
+    renderAdmin();
+  } else {
+    showToast('비밀번호가 올바르지 않습니다','error');
+    document.getElementById('admin-pw').value='';
+  }
+}
+function adminLogout(){
+  adminLoggedIn=false;
+  document.getElementById('admin-login-view').style.display='block';
+  document.getElementById('admin-dashboard').style.display='none';
+  document.getElementById('admin-pw').value='';
+}
+
+function importCodes(){
+  const raw=document.getElementById('import-textarea').value.trim();
+  if(!raw){showToast('코드를 입력해주세요','error');return;}
+  const lines=raw.split(/\n+/).map(l=>l.trim()).filter(Boolean);
+  const existing=getResults();
+  const existingIds=new Set(existing.map(r=>r.id));
+  let ok=0,dup=0,fail=0;
+  const toAdd=[];
+  lines.forEach(line=>{
+    const r=decodeResult(line);
+    if(!r){fail++;return;}
+    if(existingIds.has(r.id)){dup++;return;}
+    toAdd.push(r);existingIds.add(r.id);ok++;
+  });
+  if(toAdd.length>0) localStorage.setItem('disc_results',JSON.stringify([...existing,...toAdd]));
+  let msg='';
+  if(ok>0)msg+=`✅ ${ok}명 등록 완료`;
+  if(dup>0)msg+=`  ⚠️ ${dup}명 중복`;
+  if(fail>0)msg+=`  ❌ ${fail}개 오류`;
+  document.getElementById('import-result').textContent=msg;
+  document.getElementById('import-textarea').value='';
+  if(ok>0){renderAdmin();showToast(`${ok}명의 결과가 등록되었습니다!`,'success');}
+  else if(dup>0&&fail===0){showToast('이미 등록된 결과입니다','info');}
+  else{showToast('유효하지 않은 코드입니다','error');}
+}
+
+function renderAdmin(){
+  if(!adminLoggedIn)return;
+  const results=getResults();
+  const teams=['all',...new Set(results.map(r=>r.team).filter(Boolean))];
+  const filtered=selectedTeam==='all'?results:results.filter(r=>r.team===selectedTeam);
+  document.getElementById('team-selector').innerHTML=teams.map(t=>`
+    <div class="team-chip${t===selectedTeam?' active':''}" onclick="selectTeam('${t}')">
+      ${t==='all'?'전체':esc(t)} (${t==='all'?results.length:results.filter(r=>r.team===t).length})
+    </div>`).join('');
+  const tc={D:0,I:0,S:0,C:0};
+  filtered.forEach(r=>{if(r.type in tc)tc[r.type]++;});
+  document.getElementById('stats-overview').innerHTML=`
+    <div class="stat-card"><div class="stat-card-label">총 참여자</div>
+      <div class="stat-card-value">${filtered.length}</div>
+      <div class="stat-card-sub">${selectedTeam==='all'?'전체':esc(selectedTeam)}</div></div>
+    ${['D','I','S','C'].map(t=>`<div class="stat-card">
+      <div class="stat-card-label" style="color:var(--${t})">${t} 유형</div>
+      <div class="stat-card-value" style="color:var(--${t})">${tc[t]}</div>
+      <div class="stat-card-sub">${filtered.length?(tc[t]/filtered.length*100).toFixed(1):0}%</div>
+    </div>`).join('')}`;
+  document.getElementById('dist-bars').innerHTML=['D','I','S','C'].map(t=>{
+    const pct=filtered.length?(tc[t]/filtered.length*100):0;
+    return`<div class="team-dist-item">
+      <div class="team-dist-label" style="color:var(--${t})">${t}</div>
+      <div class="team-dist-track" style="flex:1"><div class="team-dist-fill" style="background:var(--${t});width:${pct}%"></div></div>
+      <div class="team-dist-pct">${pct.toFixed(1)}%</div>
+    </div>`;
+  }).join('');
+  const tbody=document.getElementById('members-body');
+  if(!filtered.length){
+    tbody.innerHTML='<tr><td colspan="9" style="text-align:center;color:var(--text-dim);padding:2rem">등록된 결과가 없습니다<br><span style="font-size:.8rem">위의 코드 등록 패널에서 코드를 입력해주세요</span></td></tr>';
+    return;
+  }
+  tbody.innerHTML=filtered.slice().sort((a,b)=>b.id-a.id).map(r=>`
+    <tr onclick="openModal(${r.id})" title="클릭하여 상세 결과 보기">
+      <td class="name-cell">${esc(r.name)}</td>
+      <td>${esc(r.team)}</td>
+      <td><span class="type-pill ${r.type}">${r.type}</span></td>
+      <td style="color:var(--D);font-family:monospace;font-weight:700">${fmt(r.scores?.D)}</td>
+      <td style="color:var(--I);font-family:monospace;font-weight:700">${fmt(r.scores?.I)}</td>
+      <td style="color:var(--S);font-family:monospace;font-weight:700">${fmt(r.scores?.S)}</td>
+      <td style="color:var(--C);font-family:monospace;font-weight:700">${fmt(r.scores?.C)}</td>
+      <td class="date-cell">${r.date||''}</td>
+      <td><button class="delete-btn" onclick="event.stopPropagation();deleteResult(${r.id})">✕</button></td>
+    </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// 참여자 상세 모달
+// ══════════════════════════════════════════════════════
+function openModal(id){
+  const r=getResults().find(x=>x.id===id);
+  if(!r)return;
+  document.getElementById('modal-title').textContent=`${r.name} 님의 진단 결과 — ${r.type}형 (${r.date})`;
+  const body=document.getElementById('modal-body');
+  body.innerHTML='';
+  // 히어로 미니
+  const info=TYPE_INFO[r.type];
+  body.innerHTML=`<div style="text-align:center;padding:1.5rem 1rem 1rem;background:var(--surface);border-radius:12px;margin-bottom:1rem;border:1px solid var(--border);position:relative;overflow:hidden;">
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,${info.color} 0%,transparent 65%);opacity:.06;pointer-events:none;"></div>
+    <div style="font-size:4rem;font-weight:900;color:${info.color};line-height:1;">${r.type}</div>
+    <div style="font-size:1.2rem;font-weight:700;margin:.3rem 0;">${info.name}</div>
+    <div style="font-size:.88rem;color:var(--text-dim);">${r.name} · ${r.team} · ${r.date}</div>
+  </div>
+  <div id="modal-result-inner"></div>`;
+  showResult(r, document.getElementById('modal-result-inner'), true);
+  document.getElementById('detail-modal').classList.remove('hidden');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  document.getElementById('detail-modal').classList.add('hidden');
+  document.body.style.overflow='';
+}
+// 모달 외부 클릭으로 닫기
+document.getElementById('detail-modal').addEventListener('click',function(e){
+  if(e.target===this)closeModal();
+});
+
+function selectTeam(t){selectedTeam=t;renderAdmin();}
+function deleteResult(id){
+  localStorage.setItem('disc_results',JSON.stringify(getResults().filter(r=>r.id!==id)));
+  renderAdmin();showToast('삭제되었습니다');
+}
+function clearAllData(){
+  if(!confirm('모든 진단 데이터를 삭제할까요?\n이 작업은 되돌릴 수 없습니다.'))return;
+  localStorage.removeItem('disc_results');renderAdmin();showToast('초기화되었습니다');
+}
+function exportCSV(){
+  const results=getResults();
+  const filtered=selectedTeam==='all'?results:results.filter(r=>r.team===selectedTeam);
+  if(!filtered.length){showToast('내보낼 데이터가 없습니다','error');return;}
+  const header='이름,팀,유형,D점수,I점수,S점수,C점수,날짜\n';
+  const rows=filtered.map(r=>`${r.name},${r.team},${r.type},${r.scores?.D??''},${r.scores?.I??''},${r.scores?.S??''},${r.scores?.C??''},${r.date}`).join('\n');
+  const blob=new Blob(['\uFEFF'+header+rows],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;
+  a.download=`DISC_결과_${new Date().toLocaleDateString('ko-KR').replace(/\./g,'')}.csv`;
+  a.click();URL.revokeObjectURL(url);showToast('CSV 다운로드 시작!','success');
+}
+
+// ══════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════
+function fmt(v){if(v===undefined||v===null)return'-';return(v>0?'+':'')+v;}
+function esc(s){return String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));}
+function showToast(msg,type='info'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className=`toast ${type} show`;
+  setTimeout(()=>{t.className='toast';},3500);
+}
+function updateTeamSuggestions(){
+  const teams=[...new Set(getResults().map(r=>r.team))];
+  const dl=document.getElementById('team-list');
+  if(dl)dl.innerHTML=teams.map(t=>`<option value="${t}">`).join('');
+}
+updateTeamSuggestions();
+
+// ══════════════════════════════════════════════════════
+// 홈 탭 전환
+// ══════════════════════════════════════════════════════
+function switchHomeTab(tab){
+  document.querySelectorAll('.home-tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.home-tab-panel').forEach(p=>p.classList.remove('active'));
+  const idx=tab==='online'?0:1;
+  document.querySelectorAll('.home-tab')[idx].classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════
+// 수동 점수 입력 — 실시간 검증
+// ══════════════════════════════════════════════════════
+function getManualVal(id){
+  const v=parseInt(document.getElementById(id)?.value);
+  return isNaN(v)?0:Math.max(0,Math.min(28,v));
+}
+
+function onManualInput(){
+  const types=['D','I','S','C'];
+
+  // 최종 점수 실시간 계산
+  types.forEach(t=>{
+    const h=getManualVal(`mh-${t}`);
+    const l=getManualVal(`ml-${t}`);
+    const score=h-l;
+    const el=document.getElementById(`ms-${t}`);
+    if(el){
+      el.textContent = (h===0&&l===0) ? '—' : (score>0?`+${score}`:String(score));
+    }
+  });
+
+  // 합계 계산
+  const totalH=types.reduce((s,t)=>s+getManualVal(`mh-${t}`),0);
+  const totalL=types.reduce((s,t)=>s+getManualVal(`ml-${t}`),0);
+
+  const hBadge=document.getElementById('total-high-badge');
+  const lBadge=document.getElementById('total-low-badge');
+  if(hBadge){
+    hBadge.textContent=`${totalH} / 28`;
+    hBadge.className=`total-badge ${totalH===28?'ok':'ng'}`;
+  }
+  if(lBadge){
+    lBadge.textContent=`${totalL} / 28`;
+    lBadge.className=`total-badge ${totalL===28?'ok':'ng'}`;
+  }
+
+  // 입력 필드 오류 표시
+  types.forEach(t=>{
+    ['mh','ml'].forEach(prefix=>{
+      const el=document.getElementById(`${prefix}-${t}`);
+      if(el) el.classList.remove('error');
+    });
+  });
+
+  // 결과 보기 버튼 활성화 조건: 합계 모두 28
+  const btn=document.getElementById('manual-submit-btn');
+  const errEl=document.getElementById('manual-error');
+  const ready=(totalH===28&&totalL===28);
+  if(btn){
+    btn.style.opacity=ready?'1':'0.4';
+    btn.style.pointerEvents=ready?'auto':'none';
+  }
+  if(errEl){
+    if(totalH>0||totalL>0){
+      if(totalH!==28&&totalL!==28) errEl.textContent='최고치와 최소치 합계가 모두 28이어야 합니다.';
+      else if(totalH!==28) errEl.textContent='최고치 합계가 28이 되어야 합니다.';
+      else if(totalL!==28) errEl.textContent='최소치 합계가 28이 되어야 합니다.';
+      else errEl.textContent='';
+    } else {
+      errEl.textContent='';
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// 수동 입력 결과 계산 → 동일한 결과 화면 렌더링
+// ══════════════════════════════════════════════════════
+function startManual(){
+  const name=document.getElementById('manual-name')?.value.trim();
+  const team=document.getElementById('manual-team')?.value.trim();
+  if(!name){showToast('이름을 입력해주세요','error');return;}
+  if(!team){showToast('팀/부서를 입력해주세요','error');return;}
+
+  const types=['D','I','S','C'];
+  const high={}, low={}, scores={};
+  let totalH=0, totalL=0;
+
+  types.forEach(t=>{
+    high[t]=getManualVal(`mh-${t}`);
+    low[t]=getManualVal(`ml-${t}`);
+    scores[t]=high[t]-low[t];
+    totalH+=high[t]; totalL+=low[t];
+  });
+
+  if(totalH!==28||totalL!==28){
+    showToast('최고치·최소치 합계가 각각 28이어야 합니다','error');
+    return;
+  }
+
+  const primary=Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0];
+  pendingResult={
+    id:Date.now(), name, team,
+    type:primary, scores, high, low,
+    date:new Date().toLocaleDateString('ko-KR')
+  };
+
+  showResult(pendingResult, document.getElementById('result-container-main'), false);
+  showPage('result');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
